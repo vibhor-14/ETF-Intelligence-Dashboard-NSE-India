@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETF Intelligence Dashboard — NSE India | 26 Jun 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0D1117;
+    --ink2: #1C2333;
+    --ink3: #2D3748;
+    --surface: #F7F8FA;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --border2: #CBD5E0;
+    --accent: #1A56DB;
+    --accent2: #3B82F6;
+    --gold: #D97706;
+    --emerald: #059669;
+    --rose: #E11D48;
+    --amber: #F59E0B;
+    --violet: #7C3AED;
+    --cyan: #0891B2;
+    --text1: #0D1117;
+    --text2: #4A5568;
+    --text3: #718096;
+    --gain: #059669;
+    --loss: #E11D48;
+    --neutral: #6366F1;
+    --rank-gold: #D97706;
+    --rank-silver: #64748B;
+    --rank-bronze: #92400E;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+    --shadow-lg: 0 10px 24px rgba(0,0,0,.10), 0 4px 8px rgba(0,0,0,.04);
+    --r: 10px;
+    --r-sm: 6px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--surface);
+    color: var(--text1);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--ink);
+    color: #fff;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent2), var(--violet));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff; letter-spacing: -.5px;
+  }
+  .header-title { font-weight: 600; font-size: 15px; letter-spacing: -.2px; }
+  .header-sub { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 1px; font-family: 'DM Mono', monospace; }
+  .header-right { display: flex; align-items: center; gap: 20px; }
+  .badge-live {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 500; color: rgba(255,255,255,.7);
+    font-family: 'DM Mono', monospace;
+  }
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 6px #22C55E;
+  }
+  .nav-tabs { display: flex; gap: 2px; }
+  .nav-tab {
+    padding: 6px 14px; border-radius: 5px; font-size: 12px; font-weight: 500;
+    cursor: pointer; color: rgba(255,255,255,.55); border: none; background: transparent;
+    transition: all .15s;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,.85); background: rgba(255,255,255,.06); }
+  .nav-tab.active { color: #fff; background: rgba(255,255,255,.12); }
+
+  /* ── LAYOUT ── */
+  .main { max-width: 1440px; margin: 0 auto; padding: 24px 32px 48px; }
+
+  /* ── PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── KPI ROW ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+    padding: 16px 18px; box-shadow: var(--shadow-sm);
+    position: relative; overflow: hidden;
+  }
+  .kpi::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: var(--r) var(--r) 0 0;
+  }
+  .kpi.accent::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .kpi.emerald::before { background: linear-gradient(90deg, var(--emerald), #10B981); }
+  .kpi.gold::before { background: linear-gradient(90deg, var(--gold), var(--amber)); }
+  .kpi.rose::before { background: linear-gradient(90deg, var(--rose), #FB7185); }
+  .kpi.violet::before { background: linear-gradient(90deg, var(--violet), #A78BFA); }
+  .kpi.cyan::before { background: linear-gradient(90deg, var(--cyan), #22D3EE); }
+  .kpi-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 8px; }
+  .kpi-value { font-size: 22px; font-weight: 700; letter-spacing: -1px; line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
+  .kpi-value.gain { color: var(--gain); }
+  .kpi-value.loss { color: var(--loss); }
+
+  /* ── SECTION GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .span2 { grid-column: span 2; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text1); display: flex; align-items: center; gap: 7px; }
+  .card-title .icon { font-size: 14px; }
+  .card-badge {
+    font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+    color: var(--accent); background: rgba(26,86,219,.08);
+    font-family: 'DM Mono', monospace;
+  }
+  .card-body { padding: 18px; }
+
+  /* ── TOP 10 TABLE ── */
+  .etf-table { width: 100%; border-collapse: collapse; }
+  .etf-table th {
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--text3); padding: 8px 10px; text-align: left;
+    border-bottom: 2px solid var(--border); background: var(--surface);
+    position: sticky; top: 0;
+  }
+  .etf-table th:last-child, .etf-table td:last-child { text-align: right; }
+  .etf-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 12px; }
+  .etf-table tr:last-child td { border-bottom: none; }
+  .etf-table tr:hover td { background: #F8FAFF; }
+  .etf-table tr { transition: background .1s; }
+
+  .rank-badge {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .rank-1 { background: #FEF3C7; color: #92400E; }
+  .rank-2 { background: #F1F5F9; color: #334155; }
+  .rank-3 { background: #FEF2E8; color: #7C2D12; }
+  .rank-other { background: #F0F4FF; color: #1E3A8A; }
+
+  .sym-pill {
+    display: inline-block; padding: 2px 8px; border-radius: 5px;
+    background: #EFF6FF; color: var(--accent); font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: .2px;
+  }
+
+  .ret-chip {
+    display: inline-block; padding: 3px 8px; border-radius: 5px;
+    font-size: 11px; font-weight: 600; font-family: 'DM Mono', monospace;
+  }
+  .ret-chip.pos { background: #ECFDF5; color: var(--gain); }
+  .ret-chip.neg { background: #FFF1F2; color: var(--loss); }
+
+  .score-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .score-bar { height: 6px; border-radius: 3px; background: #EFF6FF; flex: 1; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent2), var(--violet)); }
+  .score-val { font-size: 11px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text2); white-space: nowrap; }
+
+  .w52-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .w52-track { flex: 1; height: 4px; background: var(--border); border-radius: 2px; position: relative; }
+  .w52-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #22C55E, #3B82F6); }
+  .w52-pct { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; white-space: nowrap; }
+
+  /* ── CHART CANVAS PLACEHOLDERS ── */
+  .chart-wrap { position: relative; }
+  canvas { width: 100% !important; }
+
+  /* ── CATEGORY TABLE ── */
+  .cat-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-name { width: 120px; font-size: 12px; font-weight: 500; color: var(--text2); flex-shrink: 0; }
+  .cat-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+  .cat-pct { width: 60px; text-align: right; font-size: 12px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .cat-count { width: 30px; text-align: right; font-size: 11px; color: var(--text3); }
+
+  /* ── VOL LEADERS ── */
+  .vol-row {
+    display: flex; align-items: center; gap: 10px; padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .vol-row:last-child { border-bottom: none; }
+  .vol-sym { width: 90px; flex-shrink: 0; }
+  .vol-name { flex: 1; font-size: 11px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vol-val { font-size: 13px; font-weight: 700; color: var(--text1); width: 70px; text-align: right; font-family: 'DM Mono', monospace; }
+  .vol-ret { width: 65px; text-align: right; }
+
+  /* ── SCORING PANEL ── */
+  .weight-explain { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .weight-chip {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .weight-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .weight-label { font-size: 12px; font-weight: 500; }
+  .weight-pct { font-size: 12px; font-weight: 700; color: var(--accent); }
+
+  /* ── DISTRIBUTION BARS ── */
+  .dist-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .dist-label { width: 90px; font-size: 11px; color: var(--text2); flex-shrink: 0; font-family: 'DM Mono', monospace; }
+  .dist-track { flex: 1; height: 20px; background: var(--surface); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+  .dist-fill { height: 100%; display: flex; align-items: center; padding-left: 6px; transition: width .5s ease; }
+  .dist-fill span { font-size: 10px; font-weight: 600; color: #fff; }
+  .dist-count { width: 30px; text-align: right; font-size: 11px; font-weight: 600; color: var(--text2); }
+
+  /* ── STAT GRID ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat-cell { background: var(--surface); border-radius: 8px; padding: 12px 14px; border: 1px solid var(--border); }
+  .stat-cell-label { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--text3); font-weight: 600; margin-bottom: 4px; }
+  .stat-cell-val { font-size: 18px; font-weight: 700; font-family: 'DM Mono', monospace; }
+
+  /* ── TABS ── */
+  .section-tabs { display: flex; gap: 2px; margin-bottom: 16px; }
+  .section-tab {
+    padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text3); transition: all .15s;
+  }
+  .section-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ── FOOTER ── */
+  .footer {
+    border-top: 1px solid var(--border); padding: 18px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--text3);
+    max-width: 1440px; margin: 0 auto;
+  }
+
+  /* ── CATEGORY DOT COLORS ── */
+  .dot-silver { background: #94A3B8; }
+  .dot-gold-c { background: #D97706; }
+  .dot-banking { background: #2563EB; }
+  .dot-tech { background: #7C3AED; }
+  .dot-auto { background: #0891B2; }
+  .dot-infra { background: #059669; }
+  .dot-broad { background: #DC2626; }
+  .dot-midcap { background: #F59E0B; }
+  .dot-large-mid { background: #10B981; }
+  .dot-debt { background: #6366F1; }
+  .dot-others { background: #78716C; }
+
+  .tag-cat {
+    display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 4px; color: var(--text2); background: var(--surface); border: 1px solid var(--border);
+  }
+
+  /* ── SCROLLABLE TABLE ── */
+  .table-scroll { overflow-x: auto; }
+  .table-scroll::-webkit-scrollbar { height: 4px; }
+  .table-scroll::-webkit-scrollbar-track { background: transparent; }
+  .table-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  @media (max-width: 1200px) {
+    .kpi-row { grid-template-columns: repeat(3, 1fr); }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .main { padding: 16px; }
+    .header { padding: 0 16px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .span2 { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-mark">E∑</div>
+    <div>
+      <div class="header-title">ETF Intelligence Dashboard</div>
+      <div class="header-sub">NSE India · 328 ETFs · 26 Jun 2026</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="badge-live"><div class="dot-live"></div> MARKET DATA</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPanel('overview')">Overview</button>
+      <button class="nav-tab" onclick="showPanel('top10')">Top 10 ETFs</button>
+      <button class="nav-tab" onclick="showPanel('analysis')">Sector Analysis</button>
+      <button class="nav-tab" onclick="showPanel('scoring')">Methodology</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- ══════════════════════════════════ OVERVIEW PANEL ══════════════════════════════════ -->
+<section class="panel active" id="panel-overview">
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi accent">
+      <div class="kpi-label">Total ETFs Tracked</div>
+      <div class="kpi-value">328</div>
+      <div class="kpi-sub">NSE listed, 26 Jun 2026</div>
+    </div>
+    <div class="kpi gold">
+      <div class="kpi-label">Total Market Value</div>
+      <div class="kpi-value">₹6,534 Cr</div>
+      <div class="kpi-sub">Single-day traded value</div>
+    </div>
+    <div class="kpi emerald">
+      <div class="kpi-label">1-Year Gainers</div>
+      <div class="kpi-value gain">145</div>
+      <div class="kpi-sub">Out of 232 with data</div>
+    </div>
+    <div class="kpi rose">
+      <div class="kpi-label">1-Year Losers</div>
+      <div class="kpi-value loss">87</div>
+      <div class="kpi-sub">Negative 365D return</div>
+    </div>
+    <div class="kpi violet">
+      <div class="kpi-label">Avg 365D Return</div>
+      <div class="kpi-value gain">+6.38%</div>
+      <div class="kpi-sub">Median: +3.42%</div>
+    </div>
+    <div class="kpi cyan">
+      <div class="kpi-label">Best 365D Return</div>
+      <div class="kpi-value gain">+104.85%</div>
+      <div class="kpi-sub">SILVERADD · Silver ETF</div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Return Distribution + Volume Leaders -->
+  <div class="grid-2" style="margin-bottom:18px">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">📊</span> 365-Day Return Distribution</div>
+        <span class="card-badge">232 ETFs</span>
+      </div>
+      <div class="card-body">
+        <div id="dist-bars"></div>
+        <div style="margin-top:14px; padding:10px 12px; background:var(--surface); border-radius:8px; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text3); margin-bottom:6px;">
+            <span>📉 Worst: <strong style="color:var(--loss)">-98.58%</strong> LICMFGOLD</span>
+            <span>📈 Best: <strong style="color:var(--gain)">+104.85%</strong> SILVERADD</span>
+          </div>
+          <div style="height:4px; background:linear-gradient(90deg, var(--loss), var(--border), var(--gain)); border-radius:2px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">💧</span> Volume Leaders — Top 10 by Value</div>
+        <span class="card-badge">₹ Crores</span>
+      </div>
+      <div class="card-body" style="padding:12px 18px">
+        <div id="vol-leaders"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Category Avg Returns + Gainers/Losers Donut -->
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🏷️</span> Avg 365D Return by Category</div>
+        <span class="card-badge">12 categories</span>
+      </div>
+      <div class="card-body" style="padding:14px 18px">
+        <div id="category-bars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">⚖️</span> Market Snapshot — Key Stats</div>
+        <span class="card-badge">26 Jun 2026</span>
+      </div>
+      <div class="card-body">
+        <div class="stat-grid" style="margin-bottom:16px">
+          <div class="stat-cell">
+            <div class="stat-cell-label">30D Avg Return</div>
+            <div class="stat-cell-val" style="color:var(--loss)">-1.22%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-cell-label">30D Median</div>
+            <div class="stat-cell-val" style="color:var(--gain)">+0.68%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-cell-label">365D Std Dev</div>
+            <div class="stat-cell-val">33.10%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-cell-label">ETFs w/ Data</div>
+            <div class="stat-cell-val">232</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-cell-label">Gainer %</div>
+            <div class="stat-cell-val" style="color:var(--gain)">62.5%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-cell-label">Loser %</div>
+            <div class="stat-cell-val" style="color:var(--loss)">37.5%</div>
+          </div>
+        </div>
+        <div style="background:var(--surface); border-radius:8px; padding:12px 14px; border:1px solid var(--border);">
+          <div style="font-size:11px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px;">30-Day Momentum vs 1-Year Return</div>
+          <div style="display:flex; gap:12px; font-size:12px; color:var(--text2);">
+            <div>🚀 <strong style="color:var(--gain)">+9.35%</strong> best 30D · BANKBEES</div>
+            <div>📉 <strong style="color:var(--loss)">-18.02%</strong> worst 30D · SILVERCASE</div>
+          </div>
+          <div style="margin-top:8px; font-size:12px; color:var(--text2);">
+            ⚡ <strong>Silver ETFs</strong> lead 1-year returns (+75% avg) but face sharp 30D correction (-17.8%)
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════ TOP 10 PANEL ══════════════════════════════════ -->
+<section class="panel" id="panel-top10">
+
+  <div class="weight-explain" style="margin-bottom:20px">
+    <div style="font-size:13px; font-weight:600; color:var(--text1); align-self:center; margin-right:4px;">Scoring Weights →</div>
+    <div class="weight-chip"><div class="weight-dot" style="background:var(--accent2)"></div><span class="weight-label">1-Year Return</span><span class="weight-pct" style="margin-left:4px">50%</span></div>
+    <div class="weight-chip"><div class="weight-dot" style="background:var(--violet)"></div><span class="weight-label">30-Day Momentum</span><span class="weight-pct" style="margin-left:4px">30%</span></div>
+    <div class="weight-chip"><div class="weight-dot" style="background:var(--emerald)"></div><span class="weight-label">Trading Liquidity</span><span class="weight-pct" style="margin-left:4px">20%</span></div>
+    <div style="margin-left:auto; font-size:11px; color:var(--text3); align-self:center;">All metrics normalized using MinMaxScaler (sklearn)</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="icon">🏆</span> Top 10 ETFs — Best Return-Risk Balance</div>
+      <span class="card-badge">26 Jun 2026</span>
+    </div>
+    <div class="table-scroll">
+      <table class="etf-table" id="top10-table">
+        <thead>
+          <tr>
+            <th style="width:44px">Rank</th>
+            <th>Symbol</th>
+            <th>Underlying Asset</th>
+            <th>Category</th>
+            <th>LTP (₹)</th>
+            <th>Value (₹ Cr)</th>
+            <th>30D Return</th>
+            <th>365D Return</th>
+            <th>52W Position</th>
+            <th>Composite Score</th>
+          </tr>
+        </thead>
+        <tbody id="top10-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Insight box -->
+  <div style="margin-top:18px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px">
+    <div class="card" style="border-left:3px solid var(--gold)">
+      <div class="card-body" style="padding:14px 16px">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:.6px; color:var(--text3); font-weight:600; margin-bottom:6px;">🥇 #1 Pick · MONQ50</div>
+        <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Nasdaq Q-50 ETF</div>
+        <div style="font-size:12px; color:var(--text2);">92.45% 1-year return with positive 30D momentum (+3.71%) — strong US tech exposure via Nasdaq Q-50 index</div>
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--cyan)">
+      <div class="card-body" style="padding:14px 16px">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:.6px; color:var(--text3); font-weight:600; margin-bottom:6px;">💡 Insight · PSU Banks</div>
+        <div style="font-size:13px; font-weight:600; margin-bottom:4px;">7 of Top 10 = PSU Banking</div>
+        <div style="font-size:12px; color:var(--text2);">PSU Bank ETFs dominate Ranks 4-10, all showing consistent +5% 30D momentum — sector in strong uptrend</div>
+      </div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--rose)">
+      <div class="card-body" style="padding:14px 16px">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:.6px; color:var(--text3); font-weight:600; margin-bottom:6px;">⚠️ Note · Silver ETFs</div>
+        <div style="font-size:13px; font-weight:600; margin-bottom:4px;">High Return, High Volatility</div>
+        <div style="font-size:12px; color:var(--text2);">Silver ETFs show best 1-year returns (100%+) but -17% 30D drop signals recent correction risk</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════ ANALYSIS PANEL ══════════════════════════════════ -->
+<section class="panel" id="panel-analysis">
+
+  <div class="grid-2" style="margin-bottom:18px">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">📈</span> Category Performance — 365D Avg Return</div>
+      </div>
+      <div class="card-body">
+        <canvas id="cat-chart" height="280"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🎯</span> 365D Return Distribution — Frequency</div>
+      </div>
+      <div class="card-body">
+        <canvas id="dist-chart" height="280"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">💰</span> Top 5 Sectors by Value Traded</div>
+      </div>
+      <div class="card-body">
+        <canvas id="value-chart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🌡️</span> 30D vs 365D Return Quadrant Insight</div>
+      </div>
+      <div class="card-body" style="padding:14px 18px">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+          <div style="background:#ECFDF5; border-radius:8px; padding:12px; border:1px solid #A7F3D0;">
+            <div style="font-size:10px; font-weight:700; color:var(--gain); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px;">✅ Stars (High+High)</div>
+            <div style="font-size:12px; color:#065F46; font-weight:500;">PSU Bank ETFs</div>
+            <div style="font-size:11px; color:#065F46; margin-top:2px;">~24% 1Y, +5% 30D — Momentum confirmed</div>
+          </div>
+          <div style="background:#EFF6FF; border-radius:8px; padding:12px; border:1px solid #BFDBFE;">
+            <div style="font-size:10px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px;">🔵 Comets (High/Low)</div>
+            <div style="font-size:12px; color:#1E3A8A; font-weight:500;">Silver ETFs</div>
+            <div style="font-size:11px; color:#1E3A8A; margin-top:2px;">100%+ 1Y but -17% 30D — Recent pullback</div>
+          </div>
+          <div style="background:#FFF7ED; border-radius:8px; padding:12px; border:1px solid #FDE68A;">
+            <div style="font-size:10px; font-weight:700; color:var(--amber); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px;">🟡 Turnaround (Low/High)</div>
+            <div style="font-size:12px; color:#92400E; font-weight:500;">Auto, Infra ETFs</div>
+            <div style="font-size:11px; color:#92400E; margin-top:2px;">Modest 1Y but +2-3% 30D recovery</div>
+          </div>
+          <div style="background:#FFF1F2; border-radius:8px; padding:12px; border:1px solid #FECDD3;">
+            <div style="font-size:10px; font-weight:700; color:var(--rose); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px;">❌ Laggards (Low/Low)</div>
+            <div style="font-size:12px; color:#9F1239; font-weight:500;">IT & Broad Market</div>
+            <div style="font-size:11px; color:#9F1239; margin-top:2px;">Negative 1Y, flat/down 30D</div>
+          </div>
+        </div>
+        <div style="background:var(--surface); border-radius:8px; padding:10px 12px; border:1px solid var(--border); font-size:12px; color:var(--text2);">
+          <strong>Key finding:</strong> Silver ETFs have the highest absolute 1Y returns but face momentum headwinds. PSU Banks offer the best risk-adjusted entry with both metrics positive.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════ SCORING / METHODOLOGY PANEL ══════════════════════════════════ -->
+<section class="panel" id="panel-scoring">
+
+  <div class="grid-2" style="margin-bottom:18px">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🔬</span> Data Pipeline</div>
+      </div>
+      <div class="card-body" style="padding:16px 18px">
+        <div style="display:flex; flex-direction:column; gap:0">
+
+          <div style="display:flex; gap:14px; padding-bottom:16px; position:relative">
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">1</div>
+              <div style="flex:1;width:2px;background:var(--border);margin-top:4px"></div>
+            </div>
+            <div style="padding-top:4px;padding-bottom:12px">
+              <div style="font-size:13px;font-weight:600;margin-bottom:3px">Data Ingestion</div>
+              <div style="font-size:12px;color:var(--text2)">Loaded <code style="background:var(--surface);padding:1px 5px;border-radius:3px;font-size:11px">MW-ETF-26-Jun-2026.csv</code> — 328 ETFs, 17 columns. Stripped BOM, whitespace, and newlines from headers.</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; padding-bottom:16px; position:relative">
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">2</div>
+              <div style="flex:1;width:2px;background:var(--border);margin-top:4px"></div>
+            </div>
+            <div style="padding-top:4px;padding-bottom:12px">
+              <div style="font-size:13px;font-weight:600;margin-bottom:3px">Data Cleaning</div>
+              <div style="font-size:12px;color:var(--text2)">Replaced <code style="background:var(--surface);padding:1px 5px;border-radius:3px;font-size:11px">"-"</code> with NaN, removed commas from numeric strings (e.g. <em>1,652.56 → 1652.56</em>), cast all price/return columns to float64.</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; padding-bottom:16px; position:relative">
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">3</div>
+              <div style="flex:1;width:2px;background:var(--border);margin-top:4px"></div>
+            </div>
+            <div style="padding-top:4px;padding-bottom:12px">
+              <div style="font-size:13px;font-weight:600;margin-bottom:3px">Statistical Summary (Pandas)</div>
+              <div style="font-size:12px;color:var(--text2)">Computed mean, median, std, min, max for: LTP, VALUE, 30D%, 365D%, 52W H/L. Identified 232 ETFs with 365D return data.</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; padding-bottom:16px; position:relative">
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--emerald);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">4</div>
+              <div style="flex:1;width:2px;background:var(--border);margin-top:4px"></div>
+            </div>
+            <div style="padding-top:4px;padding-bottom:12px">
+              <div style="font-size:13px;font-weight:600;margin-bottom:3px">Normalization — MinMaxScaler</div>
+              <div style="font-size:12px;color:var(--text2)">Applied <code style="background:var(--surface);padding:1px 5px;border-radius:3px;font-size:11px">sklearn.preprocessing.MinMaxScaler</code> to scale 365D%, 30D%, Value to [0, 1] for fair cross-metric comparison.</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px">
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--rose);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">5</div>
+            </div>
+            <div style="padding-top:4px">
+              <div style="font-size:13px;font-weight:600;margin-bottom:3px">Composite Scoring & Ranking</div>
+              <div style="font-size:12px;color:var(--text2)">Weighted formula applied. Top 10 extracted by <code style="background:var(--surface);padding:1px 5px;border-radius:3px;font-size:11px">nlargest(10, 'SCORE')</code>.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🧮</span> Scoring Formula</div>
+      </div>
+      <div class="card-body">
+        <div style="background:var(--ink); color:#E2E8F0; padding:18px; border-radius:8px; font-family:'DM Mono',monospace; font-size:12px; line-height:1.8; margin-bottom:16px;">
+          <span style="color:#7DD3FC"># MinMaxScaler normalization</span><br>
+          <span style="color:#F9A8D4">scaler</span> = MinMaxScaler()<br>
+          <span style="color:#F9A8D4">normed</span> = scaler.<span style="color:#86EFAC">fit_transform</span>(<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;df[<span style="color:#FDE68A">'365D_PCT'</span>, <span style="color:#FDE68A">'30D_PCT'</span>, <span style="color:#FDE68A">'VALUE'</span>]<br>
+          )<br><br>
+          <span style="color:#7DD3FC"># Composite score</span><br>
+          <span style="color:#F9A8D4">SCORE</span> = (<br>
+          &nbsp;&nbsp;<span style="color:#FDE68A">0.50</span> * norm_365d  <span style="color:#7DD3FC"># 1-yr return</span><br>
+          + <span style="color:#FDE68A">0.30</span> * norm_30d   <span style="color:#7DD3FC"># 30d momentum</span><br>
+          + <span style="color:#FDE68A">0.20</span> * norm_value <span style="color:#7DD3FC"># liquidity</span><br>
+          )
+        </div>
+        <div style="font-size:12px; color:var(--text2); margin-bottom:14px;">
+          <strong>Why these weights?</strong> Long-term performance (50%) captures structural alpha. Recent momentum (30%) reduces mean-reversion risk. Liquidity (20%) ensures execution quality for institutional-size orders.
+        </div>
+        <div style="background:var(--surface); border-radius:8px; padding:12px 14px; border:1px solid var(--border);">
+          <div style="font-size:11px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px;">Statistical Parameters</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; color:var(--text2);">
+            <div>Universe: 328 ETFs</div>
+            <div>Filtered: 226 (with returns)</div>
+            <div>LTP Mean: ₹190.08</div>
+            <div>LTP Median: ₹71.02</div>
+            <div>LTP Std Dev: ₹325.34</div>
+            <div>Value Mean: ₹20.48 Cr</div>
+            <div>30D Mean: -1.22%</div>
+            <div>365D Mean: +6.38%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<footer class="footer">
+  <div>Data source: NSE India · MW-ETF-26-Jun-2026 · Processed with Pandas 2.x &amp; scikit-learn MinMaxScaler</div>
+  <div>Rankings are data-driven and not investment advice · Dashboard generated 26 Jun 2026</div>
+</footer>
+
+<!-- ───────── SCRIPTS ───────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+
+// ══════════ DATA ══════════
+const DATA = {
+  top10: [
+    { rank:1, symbol:'MONQ50', asset:'Nasdaq Q-50 Total Return Index', ltp:143.78, valueCr:0.47, ret30d:3.71, ret365d:92.45, w52h:147.03, w52l:71.26, posW52:95.7, score:0.7078, category:'Global Equity' },
+    { rank:2, symbol:'SILVERBEES', asset:'Silver (LBMA daily spot)', ltp:206.50, valueCr:1652.56, ret30d:-17.80, ret365d:102.76, w52h:360.00, w52l:101.35, posW52:40.7, score:0.6973, category:'Silver' },
+    { rank:3, symbol:'MON100', asset:'Nasdaq 100', ltp:325.82, valueCr:7.65, ret30d:-1.37, ret365d:76.01, w52h:342.55, w52l:179.11, posW52:89.8, score:0.6125, category:'Global Equity' },
+    { rank:4, symbol:'HDFCPSUBK', asset:'HDFC NIFTY PSU Bank ETF', ltp:87.75, valueCr:7.15, ret30d:5.68, ret365d:24.56, w52h:101.25, w52l:67.98, posW52:59.4, score:0.5633, category:'Banking' },
+    { rank:5, symbol:'PSUBNKBEES', asset:'Nifty PSU Bank', ltp:96.59, valueCr:40.34, ret30d:4.97, ret365d:24.24, w52h:110.40, w52l:73.82, posW52:62.2, score:0.5587, category:'Banking' },
+    { rank:6, symbol:'BANKPSU', asset:'Nifty PSU Bank Total Return Index', ltp:87.12, valueCr:0.14, ret30d:5.23, ret365d:24.70, w52h:99.52, w52l:67.59, posW52:61.2, score:0.5579, category:'Banking' },
+    { rank:7, symbol:'PSUBNKIETF', asset:'ICICI Prudential Nifty PSU Bank ETF', ltp:87.52, valueCr:3.72, ret30d:5.15, ret365d:24.82, w52h:104.00, w52l:67.86, posW52:54.4, score:0.5577, category:'Banking' },
+    { rank:8, symbol:'PSUBANKADD', asset:'DSP Nifty PSU Bank ETF', ltp:87.00, valueCr:2.15, ret30d:4.98, ret365d:24.83, w52h:99.88, w52l:67.20, posW52:60.6, score:0.5557, category:'Banking' },
+    { rank:9, symbol:'PSUBANK', asset:'Nifty PSU Bank', ltp:870.00, valueCr:5.94, ret30d:4.82, ret365d:23.34, w52h:1010.00, w52l:662.59, posW52:59.7, score:0.5507, category:'Banking' },
+    { rank:10, symbol:'SBIBPB', asset:'BSE PSU Bank Index TRI', ltp:50.27, valueCr:0.28, ret30d:4.90, ret365d:22.87, w52h:58.27, w52l:38.53, posW52:59.5, score:0.5498, category:'Banking' }
+  ],
+  categoryStats: [
+    { name:'Silver', return:75.19, count:13 }, { name:'Gold', return:19.42, count:18 },
+    { name:'Auto', return:10.63, count:5 }, { name:'Large-Midcap', return:7.51, count:7 },
+    { name:'Infrastructure', return:6.85, count:5 }, { name:'Debt/Liquid', return:4.34, count:19 },
+    { name:'Banking', return:4.29, count:25 }, { name:'Others', return:3.70, count:67 },
+    { name:'Smallcap', return:1.33, count:2 }, { name:'Midcap', return:-3.38, count:11 },
+    { name:'Broad Market', return:-5.12, count:31 }, { name:'Technology', return:-7.97, count:29 }
+  ],
+  returnDist: [
+    { bucket:'< -20%', count:19 }, { bucket:'-20 to -5%', count:18 },
+    { bucket:'-5 to 0%', count:50 }, { bucket:'0 to 5%', count:54 },
+    { bucket:'5 to 20%', count:51 }, { bucket:'20 to 50%', count:27 },
+    { bucket:'> 50%', count:13 }
+  ],
+  volumeLeaders: [
+    { symbol:'SILVERBEES', asset:'Silver (LBMA)', valueCr:1652.56, ret365d:102.76, ret30d:-17.80 },
+    { symbol:'GOLDBEES', asset:'Gold', valueCr:687.67, ret365d:41.73, ret30d:-11.28 },
+    { symbol:'TATSILV', asset:'Tata Silver ETF', valueCr:296.08, ret365d:103.68, ret30d:-17.54 },
+    { symbol:'HDFCSILVER', asset:'HDFC Silver ETF', valueCr:268.70, ret365d:102.27, ret30d:-17.81 },
+    { symbol:'GOLDIETF', asset:'Gold', valueCr:257.14, ret365d:41.50, ret30d:-11.62 },
+    { symbol:'LIQUIDBEES', asset:'Govt Securities', valueCr:256.13, ret365d:null, ret30d:0.0 },
+    { symbol:'LIQUIDPLUS', asset:'Nifty 1D Rate Index', valueCr:247.59, ret365d:5.15, ret30d:0.45 },
+    { symbol:'NIFTYBEES', asset:'Nifty 50', valueCr:237.40, ret365d:-3.52, ret30d:0.96 },
+    { symbol:'SILVERIETF', asset:'Silver (Domestic)', valueCr:218.52, ret365d:104.02, ret30d:-17.62 },
+    { symbol:'LIQUIDCASE', asset:'Zerodha Nifty 1D Rate', valueCr:215.48, ret365d:5.08, ret30d:0.46 }
+  ]
+};
+
+// ══════════ PANEL NAVIGATION ══════════
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const tabs = ['overview','top10','analysis','scoring'];
+  document.querySelectorAll('.nav-tab')[tabs.indexOf(name)].classList.add('active');
+  if(name === 'analysis') setTimeout(renderCharts, 100);
+}
+
+// ══════════ RENDER DIST BARS ══════════
+function renderDistBars() {
+  const max = Math.max(...DATA.returnDist.map(d=>d.count));
+  const colors = ['#EF4444','#F97316','#FCD34D','#34D399','#60A5FA','#818CF8','#A78BFA'];
+  const html = DATA.returnDist.map((d,i) => `
+    <div class="dist-row">
+      <div class="dist-label">${d.bucket}</div>
+      <div class="dist-track">
+        <div class="dist-fill" style="width:${(d.count/max*100).toFixed(0)}%;background:${colors[i]}">
+          <span>${d.count}</span>
+        </div>
+      </div>
+      <div class="dist-count">${d.count}</div>
+    </div>
+  `).join('');
+  document.getElementById('dist-bars').innerHTML = html;
+}
+
+// ══════════ RENDER VOLUME LEADERS ══════════
+function renderVolLeaders() {
+  const html = DATA.volumeLeaders.map(v => {
+    const r365 = v.ret365d != null ? `<span class="ret-chip ${v.ret365d>=0?'pos':'neg'}">${v.ret365d>=0?'+':''}${v.ret365d}%</span>` : '<span style="color:var(--text3);font-size:11px">N/A</span>';
+    return `
+    <div class="vol-row">
+      <div class="vol-sym"><span class="sym-pill">${v.symbol}</span></div>
+      <div class="vol-name">${v.asset}</div>
+      <div class="vol-val">₹${v.valueCr.toLocaleString()}</div>
+      <div class="vol-ret">${r365}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('vol-leaders').innerHTML = html;
+}
+
+// ══════════ RENDER CATEGORY BARS ══════════
+function renderCategoryBars() {
+  const max = Math.max(...DATA.categoryStats.map(c=>Math.abs(c.return)));
+  const catColors = {
+    'Silver':'#64748B','Gold':'#D97706','Auto':'#0891B2','Large-Midcap':'#10B981',
+    'Infrastructure':'#059669','Debt/Liquid':'#6366F1','Banking':'#2563EB',
+    'Others':'#78716C','Smallcap':'#F59E0B','Midcap':'#F59E0B',
+    'Broad Market':'#DC2626','Technology':'#7C3AED'
+  };
+  const el = document.querySelector('#panel-overview .card:last-of-type .card-body') || document.createElement('div');
+  const html = DATA.categoryStats.map(c => {
+    const pct = Math.abs(c.return)/max*100;
+    const isPos = c.return >= 0;
+    const color = isPos ? (pct > 60 ? '#22C55E' : '#60A5FA') : '#F87171';
+    return `
+    <div class="cat-row">
+      <div class="cat-name" style="display:flex;align-items:center;gap:6px">
+        <span style="width:7px;height:7px;border-radius:50%;background:${catColors[c.name]||'#888'};flex-shrink:0;display:inline-block"></span>
+        ${c.name}
+      </div>
+      <div class="cat-bar-track">
+        <div class="cat-bar-fill" style="width:${pct}%;background:${color};"></div>
+      </div>
+      <div class="cat-pct" style="color:${isPos?'var(--gain)':'var(--loss)'}">${isPos?'+':''}${c.return.toFixed(1)}%</div>
+      <div class="cat-count">${c.count}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('category-bars').innerHTML = html;
+}
+
+// ══════════ RENDER TOP 10 TABLE ══════════
+function renderTop10Table() {
+  const catColors = { 'Global Equity':'#7C3AED', 'Silver':'#64748B', 'Banking':'#2563EB', 'Others':'#78716C' };
+  const html = DATA.top10.map(e => {
+    const rankClass = e.rank <= 3 ? `rank-${e.rank}` : 'rank-other';
+    const r30class = e.ret30d >= 0 ? 'pos' : 'neg';
+    const r365class = e.ret365d >= 0 ? 'pos' : 'neg';
+    const fillW = (e.score / 0.75 * 100).toFixed(0);
+    const catColor = catColors[e.category] || '#888';
+    return `
+    <tr>
+      <td><span class="rank-badge ${rankClass}">${e.rank}</span></td>
+      <td><span class="sym-pill">${e.symbol}</span></td>
+      <td style="max-width:200px">
+        <div style="font-size:12px;font-weight:500;color:var(--text1)">${e.asset.substring(0,45)}${e.asset.length>45?'…':''}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace">LTP: ₹${e.ltp.toLocaleString()}</div>
+      </td>
+      <td><span class="tag-cat" style="border-left:2px solid ${catColor}">${e.category}</span></td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600">₹${e.ltp.toLocaleString()}</td>
+      <td style="font-family:'DM Mono',monospace">₹${e.valueCr.toLocaleString()}</td>
+      <td><span class="ret-chip ${r30class}">${e.ret30d>=0?'+':''}${e.ret30d}%</span></td>
+      <td><span class="ret-chip ${r365class}">${e.ret365d>=0?'+':''}${e.ret365d}%</span></td>
+      <td>
+        <div class="w52-bar-wrap">
+          <div class="w52-track"><div class="w52-fill" style="width:${e.posW52}%"></div></div>
+          <div class="w52-pct">${e.posW52}%</div>
+        </div>
+      </td>
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-bar"><div class="score-bar-fill" style="width:${fillW}%"></div></div>
+          <div class="score-val">${e.score.toFixed(3)}</div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('top10-tbody').innerHTML = html;
+}
+
+// ══════════ CHART.JS CHARTS ══════════
+let chartsRendered = false;
+function renderCharts() {
+  if(chartsRendered) return;
+  chartsRendered = true;
+
+  // Chart 1 — Category Returns (horizontal bar)
+  const catCtx = document.getElementById('cat-chart').getContext('2d');
+  const catColors = DATA.categoryStats.map(c => c.return >= 0 ? '#3B82F6' : '#EF4444');
+  new Chart(catCtx, {
+    type: 'bar',
+    data: {
+      labels: DATA.categoryStats.map(c => c.name),
+      datasets: [{
+        data: DATA.categoryStats.map(c => c.return),
+        backgroundColor: catColors,
+        borderRadius: 4,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.x >= 0 ? '+' : ''}${ctx.parsed.x.toFixed(2)}% avg 365D return`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#E2E8F0' },
+          ticks: { font: { size: 11, family: 'DM Mono' }, callback: v => (v>=0?'+':'')+v+'%' }
+        },
+        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Chart 2 — Return Distribution (bar)
+  const distCtx = document.getElementById('dist-chart').getContext('2d');
+  const distColors = ['#EF4444','#F97316','#FCD34D','#34D399','#60A5FA','#818CF8','#A78BFA'];
+  new Chart(distCtx, {
+    type: 'bar',
+    data: {
+      labels: DATA.returnDist.map(d => d.bucket),
+      datasets: [{
+        data: DATA.returnDist.map(d => d.count),
+        backgroundColor: distColors,
+        borderRadius: 5,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} ETFs` } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { grid: { color: '#E2E8F0' }, ticks: { font: { size: 11, family: 'DM Mono' }, stepSize: 10 } }
+      }
+    }
+  });
+
+  // Chart 3 — Value by category (doughnut)
+  const valueCtx = document.getElementById('value-chart').getContext('2d');
+  const top5value = [
+    { name: 'Silver ETFs', val: 2722.09 },
+    { name: 'Gold ETFs', val: 1521.55 },
+    { name: 'Liquid/Debt', val: 1097.85 },
+    { name: 'Nifty/Index', val: 762.87 },
+    { name: 'Banking/PSU', val: 430.07 }
+  ];
+  new Chart(valueCtx, {
+    type: 'doughnut',
+    data: {
+      labels: top5value.map(v => v.name),
+      datasets: [{
+        data: top5value.map(v => v.val),
+        backgroundColor: ['#64748B','#D97706','#6366F1','#2563EB','#059669'],
+        borderWidth: 2,
+        borderColor: '#fff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 11 }, padding: 12 } },
+        tooltip: { callbacks: { label: ctx => ` ₹${ctx.parsed.toFixed(0)} Cr · ${((ctx.parsed/6534.28)*100).toFixed(1)}%` } }
+      }
+    }
+  });
+}
+
+// ══════════ INIT ══════════
+window.addEventListener('DOMContentLoaded', () => {
+  renderDistBars();
+  renderVolLeaders();
+  renderCategoryBars();
+  renderTop10Table();
+});
+
+</script>
+</body>
+</html>
